@@ -153,3 +153,32 @@ Todos os endpoints (exceto `/api/auth/**`) exigem cabeçalho `Authorization: Bea
 | `DELETE` | `/api/servicos/{id}` | Remove ou inativa serviço |
 | `GET` | `/api/configuracoes` | Obtém configurações do profissional e do negócio |
 | `PUT` | `/api/configuracoes` | Atualiza nome, nome do negócio, fuso horário e rótulo (`CLIENTE`, `PACIENTE`, `ALUNO`) |
+
+
+---
+
+## Deploy em Produção (Supabase + Render/Railway + Vercel)
+
+### 1. Banco de Dados no Supabase (PostgreSQL)
+1. Crie um projeto no [Supabase](https://supabase.com/dashboard) (recomendado: região **South America — São Paulo `sa-east-1`**).
+2. Copie a string de conexão do **Session Pooler** (porta `5432`, compatível com IPv4 e com os *advisory locks* do Flyway):
+   - `DB_URL`: `jdbc:postgresql://aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require`
+   - `DB_USER`: `postgres.<SEU_PROJECT_REF>`
+   - `DB_PASSWORD`: senha definida na criação do projeto
+3. Ao subir o backend com `SPRING_PROFILES_ACTIVE=prod`, o Flyway executa automaticamente:
+   - `V1__init_schema.sql` (tabelas, constraints e índices compostos);
+   - `V2__enable_rls_security.sql` (ativa **Row-Level Security** e revoga acesso das roles `anon` e `authenticated`, blindando a Data API pública do Supabase).
+
+### 2. Backend Java 21 (Render ou Railway)
+O repositório já inclui [backend/Dockerfile](backend/Dockerfile) multi-stage e [application-prod.yml](backend/src/main/resources/application-prod.yml):
+1. Crie um **Web Service** (Docker) apontando para a pasta raiz `backend`.
+2. Configure as variáveis de ambiente (veja [.env.example](.env.example)):
+   - `SPRING_PROFILES_ACTIVE=prod`
+   - `DB_URL`, `DB_USER`, `DB_PASSWORD` (do Supabase)
+   - `JWT_SECRET` (gere com `openssl rand -base64 48`)
+   - `CORS_ALLOWED_ORIGINS` (URL pública do seu frontend, ex.: `https://agenda-facil.vercel.app`)
+
+### 3. Frontend Angular (Vercel)
+O repositório já inclui [frontend/vercel.json](frontend/vercel.json) para roteamento SPA:
+1. Importe o repositório na [Vercel](https://vercel.com/new) definindo **Root Directory** como `frontend`.
+2. Em `frontend/src/environments/environment.prod.ts`, defina `apiBaseUrl` com a URL pública do backend (ou adicione um rewrite de `/api/(.*)` em `frontend/vercel.json` apontando para o seu backend, eliminando preflight CORS).
