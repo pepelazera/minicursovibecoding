@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Safe area padding para barra inferior em celulares */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agendafacil-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agendafacil
+      POSTGRES_USER: agendafacil
+      POSTGRES_PASSWORD: agendafacil
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5438}:5432"
+    volumes:
+      - agendafacil_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agendafacil -d agendafacil"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  agendafacil_pgdata:
