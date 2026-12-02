@@ -4,6 +4,11 @@ import { ShellComponent } from './shared/components/shell.component';
 
 export const routes: Routes = [
   {
+    path: 'boas-vindas',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/boas-vindas.component').then((m) => m.BoasVindasComponent)
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent)

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -7,4 +8,7 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   template: `<router-outlet />`
 })
-export class AppComponent {}
+export class AppComponent {
+  // Instancia o serviço para aplicar o tema salvo logo na inicialização
+  private readonly tema = inject(ThemeService);
+}

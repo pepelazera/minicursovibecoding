@@ -5,7 +5,7 @@ import { AuthService } from '../services/auth.service';
 export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
-  return authService.autenticado() ? true : router.createUrlTree(['/login']);
+  return authService.autenticado() ? true : router.createUrlTree(['/boas-vindas']);
 };
 
 export const guestGuard: CanActivateFn = () => {

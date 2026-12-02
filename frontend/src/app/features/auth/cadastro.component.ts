@@ -2,15 +2,17 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { RotuloCliente } from '../../core/models/api.models';
+import { ThemeToggleComponent } from '../../shared/components/theme-toggle.component';
 import { AuthService } from '../../core/services/auth.service';
 import { extrairMensagemErro } from '../../shared/utils/format.utils';
 
 @Component({
   selector: 'app-cadastro',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ThemeToggleComponent],
   template: `
-    <div class="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
+    <div class="relative min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
+      <div class="absolute top-4 right-4"><app-theme-toggle /></div>
       <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
           AF
