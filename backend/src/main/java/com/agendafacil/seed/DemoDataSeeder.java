@@ -6,6 +6,7 @@ import com.agendafacil.domain.enums.RotuloCliente;
 import com.agendafacil.domain.enums.StatusAgendamento;
 import com.agendafacil.domain.enums.StatusContato;
 import com.agendafacil.repository.*;
+import com.agendafacil.util.TelefoneUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -200,7 +201,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         Cliente c = new Cliente();
         c.setUsuario(u);
         c.setNome(nome);
-        c.setTelefone(telefone);
+        c.setTelefone(TelefoneUtils.normalizarObrigatorio(telefone));
         c.setEmail(email);
         c.setObservacoes(obs);
         c.setAtivo(true);

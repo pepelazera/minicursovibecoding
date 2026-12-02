@@ -6,9 +6,11 @@ import com.agendafacil.dto.agendamento.AgendamentoResponse;
 import com.agendafacil.dto.cliente.ClienteDetalheResponse;
 import com.agendafacil.dto.cliente.ClienteRequest;
 import com.agendafacil.dto.cliente.ClienteResponse;
+import com.agendafacil.exception.ConflitoDadosException;
 import com.agendafacil.exception.RecursoNaoEncontradoException;
 import com.agendafacil.repository.AgendamentoRepository;
 import com.agendafacil.repository.ClienteRepository;
+import com.agendafacil.util.TelefoneUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ClienteService {
@@ -42,7 +45,9 @@ public class ClienteService {
         String buscaPattern = (busca == null || busca.isBlank())
                 ? "%"
                 : "%" + busca.trim().toLowerCase() + "%";
-        return clienteRepository.buscarAtivos(usuarioId, buscaPattern)
+        String digitos = TelefoneUtils.extrairDigitosBusca(busca);
+        String buscaDigitosPattern = digitos.isEmpty() ? buscaPattern : "%" + digitos + "%";
+        return clienteRepository.buscarAtivos(usuarioId, buscaPattern, buscaDigitosPattern)
                 .stream()
                 .map(this::paraResponse)
                 .toList();
@@ -74,12 +79,32 @@ public class ClienteService {
     @Transactional
     public ClienteResponse criar(Long usuarioId, ClienteRequest request) {
         Usuario usuario = usuarioSupportService.buscarUsuarioObrigatorio(usuarioId);
+        String nome = request.nome().trim();
+        String telefone = TelefoneUtils.normalizarObrigatorio(request.telefone());
+        String email = limparOpcional(request.email());
+        String observacoes = limparOpcional(request.observacoes());
+
+        Optional<Cliente> existenteOpt = clienteRepository.findByUsuarioIdAndTelefone(usuarioId, telefone);
+        if (existenteOpt.isPresent()) {
+            Cliente existente = existenteOpt.get();
+            if (existente.isAtivo()) {
+                throw new ConflitoDadosException("Já existe um cliente cadastrado com este telefone.");
+            }
+            existente.setAtivo(true);
+            existente.setNome(nome);
+            if (email != null) {
+                existente.setEmail(email);
+            }
+            existente.setObservacoes(observacoes);
+            return paraResponse(clienteRepository.save(existente));
+        }
+
         Cliente cliente = new Cliente();
         cliente.setUsuario(usuario);
-        cliente.setNome(request.nome().trim());
-        cliente.setTelefone(request.telefone().trim());
-        cliente.setEmail(limparOpcional(request.email()));
-        cliente.setObservacoes(limparOpcional(request.observacoes()));
+        cliente.setNome(nome);
+        cliente.setTelefone(telefone);
+        cliente.setEmail(email);
+        cliente.setObservacoes(observacoes);
         cliente.setAtivo(true);
 
         return paraResponse(clienteRepository.save(cliente));
@@ -88,11 +113,43 @@ public class ClienteService {
     @Transactional
     public ClienteResponse atualizar(Long usuarioId, Long clienteId, ClienteRequest request) {
         Cliente cliente = buscarObrigatorio(usuarioId, clienteId);
+        String telefone = TelefoneUtils.normalizarObrigatorio(request.telefone());
+
+        clienteRepository.findByUsuarioIdAndTelefone(usuarioId, telefone).ifPresent(outro -> {
+            if (!outro.getId().equals(clienteId)) {
+                throw new ConflitoDadosException("Já existe outro cliente cadastrado com este telefone.");
+            }
+        });
+
         cliente.setNome(request.nome().trim());
-        cliente.setTelefone(request.telefone().trim());
+        cliente.setTelefone(telefone);
         cliente.setEmail(limparOpcional(request.email()));
         cliente.setObservacoes(limparOpcional(request.observacoes()));
         return paraResponse(clienteRepository.save(cliente));
+    }
+
+    @Transactional
+    public Cliente buscarOuCriarOuReativarRapido(Usuario usuario, String nomeBruto, String telefoneBruto) {
+        String nome = nomeBruto.trim();
+        String telefone = TelefoneUtils.normalizarObrigatorio(telefoneBruto);
+
+        Optional<Cliente> existenteOpt = clienteRepository.findByUsuarioIdAndTelefone(usuario.getId(), telefone);
+        if (existenteOpt.isPresent()) {
+            Cliente existente = existenteOpt.get();
+            if (!existente.isAtivo()) {
+                existente.setAtivo(true);
+                existente.setNome(nome);
+                return clienteRepository.save(existente);
+            }
+            return existente;
+        }
+
+        Cliente novo = new Cliente();
+        novo.setUsuario(usuario);
+        novo.setNome(nome);
+        novo.setTelefone(telefone);
+        novo.setAtivo(true);
+        return clienteRepository.save(novo);
     }
 
     @Transactional
