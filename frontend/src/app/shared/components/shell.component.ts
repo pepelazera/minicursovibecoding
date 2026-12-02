@@ -3,12 +3,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AgendamentoModalService } from '../../core/services/agendamento-modal.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AgendamentoModalComponent } from './agendamento-modal.component';
+import { ThemeToggleComponent } from './theme-toggle.component';
 import { ToastContainerComponent } from './toast-container.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AgendamentoModalComponent, ToastContainerComponent],
+  imports: [ThemeToggleComponent, RouterOutlet, RouterLink, RouterLinkActive, AgendamentoModalComponent, ToastContainerComponent],
   template: `
     <div class="min-h-screen bg-slate-50 flex flex-col md:flex-row">
       <!-- Sidebar Desktop -->
@@ -96,11 +97,12 @@ import { ToastContainerComponent } from './toast-container.component';
           </a>
         </nav>
 
-        <div class="p-3 border-t border-slate-100">
+        <div class="p-3 border-t border-slate-100 flex items-center gap-2">
+          <app-theme-toggle class="shrink-0" />
           <button
             type="button"
             (click)="auth.logout()"
-            class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+            class="flex-1 flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
@@ -120,13 +122,16 @@ import { ToastContainerComponent } from './toast-container.component';
             {{ auth.usuario()?.nomeNegocio || 'Agenda Fácil' }}
           </span>
         </div>
-        <button
-          type="button"
-          (click)="modalAgendamento.abrirNovo()"
-          class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shrink-0 cursor-pointer"
-        >
-          + Novo agendamento
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <app-theme-toggle />
+          <button
+            type="button"
+            (click)="modalAgendamento.abrirNovo()"
+            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer"
+          >
+            + Novo agendamento
+          </button>
+        </div>
       </header>
 
       <!-- Área Principal -->
