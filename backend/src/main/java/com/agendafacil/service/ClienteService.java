@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -81,7 +82,7 @@ public class ClienteService {
         Usuario usuario = usuarioSupportService.buscarUsuarioObrigatorio(usuarioId);
         String nome = request.nome().trim();
         String telefone = TelefoneUtils.normalizarObrigatorio(request.telefone());
-        String email = limparOpcional(request.email());
+        String email = normalizarEmail(request.email());
         String observacoes = limparOpcional(request.observacoes());
 
         Optional<Cliente> existenteOpt = clienteRepository.findByUsuarioIdAndTelefone(usuarioId, telefone);
@@ -92,9 +93,7 @@ public class ClienteService {
             }
             existente.setAtivo(true);
             existente.setNome(nome);
-            if (email != null) {
-                existente.setEmail(email);
-            }
+            existente.setEmail(email);
             existente.setObservacoes(observacoes);
             return paraResponse(clienteRepository.save(existente));
         }
@@ -123,15 +122,16 @@ public class ClienteService {
 
         cliente.setNome(request.nome().trim());
         cliente.setTelefone(telefone);
-        cliente.setEmail(limparOpcional(request.email()));
+        cliente.setEmail(normalizarEmail(request.email()));
         cliente.setObservacoes(limparOpcional(request.observacoes()));
         return paraResponse(clienteRepository.save(cliente));
     }
 
     @Transactional
-    public Cliente buscarOuCriarOuReativarRapido(Usuario usuario, String nomeBruto, String telefoneBruto) {
+    public Cliente buscarOuCriarOuReativarRapido(Usuario usuario, String nomeBruto, String telefoneBruto, String emailBruto) {
         String nome = nomeBruto.trim();
         String telefone = TelefoneUtils.normalizarObrigatorio(telefoneBruto);
+        String email = normalizarEmail(emailBruto);
 
         Optional<Cliente> existenteOpt = clienteRepository.findByUsuarioIdAndTelefone(usuario.getId(), telefone);
         if (existenteOpt.isPresent()) {
@@ -139,6 +139,12 @@ public class ClienteService {
             if (!existente.isAtivo()) {
                 existente.setAtivo(true);
                 existente.setNome(nome);
+                existente.setEmail(email);
+                return clienteRepository.save(existente);
+            }
+            if (existente.getEmail() == null || existente.getEmail().isBlank()) {
+                // Cliente legado sem e-mail: aproveita o e-mail informado no cadastro rápido.
+                existente.setEmail(email);
                 return clienteRepository.save(existente);
             }
             return existente;
@@ -148,6 +154,7 @@ public class ClienteService {
         novo.setUsuario(usuario);
         novo.setNome(nome);
         novo.setTelefone(telefone);
+        novo.setEmail(email);
         novo.setAtivo(true);
         return clienteRepository.save(novo);
     }
@@ -170,6 +177,11 @@ public class ClienteService {
             throw new RecursoNaoEncontradoException("Cliente não encontrado.");
         }
         return cliente;
+    }
+
+    private String normalizarEmail(String valor) {
+        String limpo = limparOpcional(valor);
+        return limpo == null ? null : limpo.toLowerCase(Locale.ROOT);
     }
 
     private String limparOpcional(String valor) {

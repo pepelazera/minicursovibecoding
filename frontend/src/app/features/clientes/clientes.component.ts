@@ -6,9 +6,11 @@ import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
+  emailValido,
   extrairMensagemErro,
   formatarDataBrCompleta,
-  formatarMoeda
+  formatarMoeda,
+  formatarTelefone
 } from '../../shared/utils/format.utils';
 
 @Component({
@@ -95,7 +97,7 @@ import {
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <h2 class="text-base font-bold text-slate-900 truncate">{{ c.nome }}</h2>
-                  <p class="text-xs font-medium text-slate-600 mt-0.5">{{ c.telefone }}</p>
+                  <p class="text-xs font-medium text-slate-600 mt-0.5">{{ formatarTelefone(c.telefone) }}</p>
                   @if (c.email) {
                     <p class="text-xs text-slate-400 truncate">{{ c.email }}</p>
                   }
@@ -177,9 +179,10 @@ import {
                 />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail (opcional)</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
                 <input
                   type="email"
+                  required
                   [(ngModel)]="formEmail"
                   name="formEmail"
                   class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none"
@@ -223,7 +226,7 @@ import {
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">{{ det.nome }}</h2>
-                <p class="text-xs text-slate-500">{{ det.telefone }}{{ det.email ? ' • ' + det.email : '' }}</p>
+                <p class="text-xs text-slate-500">{{ formatarTelefone(det.telefone) }}{{ det.email ? ' • ' + det.email : '' }}</p>
               </div>
               <button
                 type="button"
@@ -298,6 +301,7 @@ export class ClientesComponent {
 
   readonly formatarDataBrCompleta = formatarDataBrCompleta;
   readonly formatarMoeda = formatarMoeda;
+  readonly formatarTelefone = formatarTelefone;
 
   readonly clientes = signal<Cliente[]>([]);
   readonly detalheSelecionado = signal<ClienteDetalhe | null>(null);
@@ -347,22 +351,26 @@ export class ClientesComponent {
   abrirEdicao(c: Cliente): void {
     this.editandoId.set(c.id);
     this.formNome = c.nome;
-    this.formTelefone = c.telefone;
+    this.formTelefone = formatarTelefone(c.telefone);
     this.formEmail = c.email ?? '';
     this.formObservacoes = c.observacoes ?? '';
     this.modalFormAberto.set(true);
   }
 
   salvar(): void {
-    if (!this.formNome.trim() || !this.formTelefone.trim()) {
-      this.toast.mostrar('Informe o nome e o telefone.', 'erro');
+    if (!this.formNome.trim() || !this.formTelefone.trim() || !this.formEmail.trim()) {
+      this.toast.mostrar('Informe o nome, o telefone e o e-mail.', 'erro');
+      return;
+    }
+    if (!emailValido(this.formEmail)) {
+      this.toast.mostrar('Informe um e-mail válido.', 'erro');
       return;
     }
 
     const payload = {
       nome: this.formNome.trim(),
       telefone: this.formTelefone.trim(),
-      email: this.formEmail.trim() || null,
+      email: this.formEmail.trim(),
       observacoes: this.formObservacoes.trim() || null
     };
 

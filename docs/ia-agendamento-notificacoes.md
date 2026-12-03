@@ -1,8 +1,8 @@
 # Plano de Implementação: Agente IA (Claude) + Agendamento Seguro + Notificações WhatsApp/E-mail
 
-> **Status atual:** Plano aprovado. Passo 0 concluído (`feature/ia-agendamento-notificacoes`). Bloco 1 concluído e commitado. Próximo: Bloco 2 (e-mail obrigatório nos cadastros novos).
+> **Status atual:** Plano aprovado. Passo 0, Bloco 1 e Bloco 2 concluídos, commitados e enviados em `feature/ia-agendamento-notificacoes`. Próximo: Bloco 3 (bloqueio de conflito, concorrência e horários livres).
 >
-> **Ambiente de teste (temporário):** enquanto a máquina só tiver Java 26, rodar `mvn -f backend/pom.xml test -DargLine="-Dnet.bytebuddy.experimental=true"` (o ByteBuddy do Spring Boot 3.4.3 não suporta Java 26). Não alterar testes nem `pom.xml` por isso; o alvo é Java 21.
+> **Ambiente de teste (temporário):** enquanto a máquina só tiver Java 26, rodar `mvn -f backend/pom.xml test -DargLine="-Dnet.bytebuddy.experimental=true"` (o ByteBuddy do Spring Boot 3.4.3 não suporta Java 26). Não alterar testes nem `pom.xml` por isso; o alvo é Java 21. No frontend, `npm test` usa Karma + Chrome; sem Google Chrome instalado, rodar com `CHROME_BIN="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" npx ng test --watch=false --browsers=ChromeHeadless`.
 
 ---
 
@@ -78,8 +78,9 @@
     ORDER BY qtd DESC;
     ```
   - *Teste:* `cd backend && mvn test` (cobrindo `TelefoneUtils`, migração Java `V3` + `V4` no H2, unicidade, reativação de inativo e `resolverOuCriarCliente`).
-- [ ] **Bloco 2 — E-mail obrigatório nos cadastros novos (API + Frontend)**
+- [x] **Bloco 2 — E-mail obrigatório nos cadastros novos (API + Frontend)**
   - *Escopo:* `@NotBlank @Email` em `ClienteRequest` e `NovoClienteRapidoRequest` (`cliente.email` segue nullable no banco para legados); ajuste em `clientes.component.ts`, `agendamento-modal.component.ts`, seed e testes.
+  - *Status:* Implementado e validado em 2026-12-02 (backend `mvn test`: 32/32; frontend `npm run build` OK e `ng test`: 6/6). E-mail obrigatório e gravado em minúsculas; no cadastro rápido, cliente legado sem e-mail encontrado pelo telefone recebe o e-mail informado (cliente que já tem e-mail não é sobrescrito). Frontend: campo e-mail obrigatório em Clientes e no Cadastro Rápido do modal, telefone exibido como `(11) 99812-3401`, e o modal reconhece cliente existente comparando telefones normalizados (corrige o efeito do Bloco 1 ao criar agendamento a partir de um contato). Sem migração nova. Commit aprovado pelo usuário.
   - *Teste:* `cd backend && mvn test` + `cd frontend && npm run build && npm test`.
 - [ ] **Bloco 3 — Bloqueio de conflito, concorrência, horários livres e telas manuais (`Modal`, `Agenda`, `Dashboard`)**
   - *Escopo:* `V5__usuario_horario_atendimento.sql` (`08:00–19:00` editável); lock `PESSIMISTIC_WRITE` por prestador + `409 Conflict` padrão com sugestões de horários livres em `criar`, `atualizar`, `reagendar` e `reabrir`; `permitirConflito` explícito apenas nas rotas do prestador, tratado no Modal, Agenda (`reabrir`) e Dashboard (`reabrir`).

@@ -379,7 +379,8 @@ public class AgendamentoService {
             return clienteService.buscarOuCriarOuReativarRapido(
                     usuario,
                     request.novoCliente().nome(),
-                    request.novoCliente().telefone()
+                    request.novoCliente().telefone(),
+                    request.novoCliente().email()
             );
         }
         throw new RegraNegocioException("Selecione um cliente existente ou informe nome e telefone para cadastrar na hora.");

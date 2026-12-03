@@ -13,7 +13,9 @@ public record ClienteRequest(
         @Size(max = 30, message = "O telefone deve ter no máximo 30 caracteres.")
         String telefone,
 
+        @NotBlank(message = "O e-mail é obrigatório.")
         @Email(message = "Informe um e-mail válido.")
+        @Size(max = 254, message = "O e-mail deve ter no máximo 254 caracteres.")
         String email,
 
         @Size(max = 1000, message = "As observações devem ter no máximo 1000 caracteres.")

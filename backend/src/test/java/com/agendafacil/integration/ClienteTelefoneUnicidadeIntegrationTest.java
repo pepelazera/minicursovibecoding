@@ -114,7 +114,7 @@ class ClienteTelefoneUnicidadeIntegrationTest {
         // 1. Cria agendamento com novoCliente ("Cadastrar na hora")
         AgendamentoRequest ag1 = new AgendamentoRequest(
                 null,
-                new NovoClienteRapidoRequest("João Rocha", "(21) 97777-6666"),
+                new NovoClienteRapidoRequest("João Rocha", "(21) 97777-6666", "joao.rocha@teste.com"),
                 servicoId,
                 null,
                 LocalDate.of(2026, 12, 10),
@@ -134,7 +134,7 @@ class ClienteTelefoneUnicidadeIntegrationTest {
         // 2. Novo agendamento rápido com o mesmo telefone em outro formato -> reaproveita o mesmo clienteId!
         AgendamentoRequest ag2 = new AgendamentoRequest(
                 null,
-                new NovoClienteRapidoRequest("João Rocha", "021977776666"),
+                new NovoClienteRapidoRequest("João Rocha", "021977776666", "joao.rocha@teste.com"),
                 servicoId,
                 null,
                 LocalDate.of(2026, 12, 11),

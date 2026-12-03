@@ -84,7 +84,7 @@ export class ApiService {
 
   criarAgendamento(payload: {
     clienteId?: number | null;
-    novoCliente?: { nome: string; telefone: string } | null;
+    novoCliente?: { nome: string; telefone: string; email: string } | null;
     servicoId: number;
     data: string;
     horario: string;
@@ -98,7 +98,7 @@ export class ApiService {
     id: number,
     payload: {
       clienteId?: number | null;
-      novoCliente?: { nome: string; telefone: string } | null;
+      novoCliente?: { nome: string; telefone: string; email: string } | null;
       servicoId: number;
       data: string;
       horario: string;
@@ -202,7 +202,7 @@ export class ApiService {
   criarCliente(payload: {
     nome: string;
     telefone: string;
-    email?: string | null;
+    email: string;
     observacoes?: string | null;
   }): Observable<Cliente> {
     return this.http.post<Cliente>('/api/clientes', payload);
@@ -213,7 +213,7 @@ export class ApiService {
     payload: {
       nome: string;
       telefone: string;
-      email?: string | null;
+      email: string;
       observacoes?: string | null;
     }
   ): Observable<Cliente> {
