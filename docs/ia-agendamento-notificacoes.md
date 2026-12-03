@@ -43,7 +43,7 @@
 
 6. **Segurança do Token JWT, OTP e Anti-Abuso no Portal Público:**
    - **JWT segregado por papel e audiência:** Token do portal carrega claim `tipo = "CLIENTE"` (com `clienteId` + `usuarioId`) e audiência própria (`aud = "agenda-facil-portal"`). Tokens sem esse claim (e sem audiência do portal) continuam valendo como `USUARIO` (`ROLE_USUARIO`) sem deslogar sessões atuais. `JwtAuthenticationFilter` atribui `ROLE_CLIENTE` ou `ROLE_USUARIO` conforme o claim. `SecurityConfig` exige `ROLE_CLIENTE` em `/api/portal/**` e `ROLE_USUARIO` nas demais rotas autenticadas `/api/**`.
-   - **OTP seguro:** Código de 6 dígitos por e-mail salvo com **HMAC-SHA256 (segredo do servidor)** ou **BCrypt** (nunca SHA-256 puro), validade `10 min`, máx. `5` tentativas, reenvio `60 s`, limites `3`/15 min por e-mail e `10`/15 min por IP, resposta idêntica exista ou não o e-mail, e criação do `Cliente` **somente após** validar o código.
+   - **OTP seguro e anti-enumeração:** Código de 6 dígitos por e-mail salvo com **HMAC-SHA256 (segredo do servidor)** ou **BCrypt** (nunca SHA-256 puro), validade `10 min`, máx. `5` tentativas, reenvio `60 s`, limites `3`/15 min por e-mail e `10`/15 min por IP, resposta idêntica exista ou não o e-mail, criação do `Cliente` **somente após** validar o código e **mensagem genérica** em conflitos de telefone no portal (nunca exibir `"Este telefone já pertence a <nome>"` para visitantes).
    - **Controle de custo:** Limite por cliente (`12` msgs/15 min, `30` msgs/dia), **teto diário por prestador no portal** (`100` msgs/dia somando todos os clientes da conta), histórico máx. de `8` msgs, `500` chars por mensagem, conjunto restrito de tools para `ROLE_CLIENTE` (sem busca/cadastro de outros clientes) e aviso curto de privacidade sobre processamento por IA na tela pública.
 
 ---
@@ -96,6 +96,7 @@
   - *Teste:* `cd frontend && npm run build && npm test` + validação manual em `http://localhost:4200`.
 - [ ] **Bloco 7 — Portal do cliente final: JWT segregado, login OTP por e-mail, limites e tela pública**
   - *Escopo:* `V10__portal_cliente_otp_limites.sql` + `V11__rls_portal_cliente.sql`; `JwtService`/`JwtAuthenticationFilter`/`SecurityConfig` segregando `ROLE_CLIENTE` (`aud` própria, teste obrigatório `403` em `/api/clientes`, `/api/agendamentos` e `/api/configuracoes`); OTP com HMAC-SHA256/BCrypt criando `Cliente` só após validar; teto diário por prestador (`100`) e por cliente (`30`); tools exclusivas de `ROLE_CLIENTE` e rota `/portal/:slug` com aviso de privacidade.
+  - *Privacidade / Mensagem genérica:* o portal do cliente **não pode** usar a mensagem `"Este telefone já pertence a <nome>"`, porque revelaria o nome de outro cliente a um visitante; lá a mensagem de conflito de telefone precisa ser genérica, sem expor dados de terceiros (fluxo próprio do portal, nunca reutilizando a mensagem interna do prestador).
   - *Teste:* `cd backend && mvn test` + `cd frontend && npm run build && npm test` + teste manual em `/portal/...`.
 - [ ] **Bloco 8 — Testes ponta a ponta, `.env.example` e checklist de produção**
   - *Escopo:* E2E completo (duplicidade, tentativa de acesso cruzado entre contas/clientes, limites do portal, queda do WhatsApp), revisão `.env.example` e guia de produção.
