@@ -1,4 +1,11 @@
-import { emailValido, formatarTelefone, normalizarTelefoneBr } from './format.utils';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  emailValido,
+  extrairMensagemErro,
+  formatarTelefone,
+  mesmoNomeCliente,
+  normalizarTelefoneBr
+} from './format.utils';
 
 describe('format.utils — telefone e e-mail', () => {
   it('normaliza telefones brasileiros com a mesma regra do backend', () => {
@@ -23,5 +30,27 @@ describe('format.utils — telefone e e-mail', () => {
     expect(emailValido('ana@')).toBeFalse();
     expect(emailValido('')).toBeFalse();
     expect(emailValido(null)).toBeFalse();
+  });
+
+  it('compara nomes ignorando maiúsculas, acentos e espaços extras', () => {
+    expect(mesmoNomeCliente('João Conceição', '  JOAO   CONCEICAO  ')).toBeTrue();
+    expect(mesmoNomeCliente('Maria Silva', 'maria silva')).toBeTrue();
+    expect(mesmoNomeCliente('Maria Silva', 'Pedro Alves')).toBeFalse();
+  });
+
+  it('extrai a mensagem do ErroResponse em respostas 409 Conflict', () => {
+    const err = new HttpErrorResponse({
+      status: 409,
+      statusText: 'Conflict',
+      error: {
+        status: 409,
+        erro: 'Conflito de dados',
+        mensagem: 'Este telefone já pertence a Maria Silva. Selecione o cliente na lista.',
+        campos: {}
+      }
+    });
+    expect(extrairMensagemErro(err)).toBe(
+      'Este telefone já pertence a Maria Silva. Selecione o cliente na lista.'
+    );
   });
 });

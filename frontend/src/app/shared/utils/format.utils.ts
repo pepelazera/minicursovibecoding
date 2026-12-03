@@ -62,6 +62,21 @@ export function emailValido(valor: string | null | undefined): boolean {
   return !!valor && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
 }
 
+/** Compara dois nomes ignorando maiúsculas/minúsculas, acentos e espaços extras. */
+export function mesmoNomeCliente(
+  nomeA: string | null | undefined,
+  nomeB: string | null | undefined
+): boolean {
+  const norm = (v: string | null | undefined) =>
+    (v ?? '')
+      .normalize('NFD')
+      .replace(/\p{M}+/gu, '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  return norm(nomeA) === norm(nomeB);
+}
+
 /** Exibe +5511998123401 como (11) 99812-3401; valores fora do padrão aparecem como vieram. */
 export function formatarTelefone(valor: string | null | undefined): string {
   if (!valor) return '';

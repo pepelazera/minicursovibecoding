@@ -14,6 +14,7 @@ import com.agendafacil.util.TelefoneUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -142,6 +143,11 @@ public class ClienteService {
                 existente.setEmail(email);
                 return clienteRepository.save(existente);
             }
+            if (!mesmoNome(existente.getNome(), nome)) {
+                throw new ConflitoDadosException(
+                        "Este telefone já pertence a " + existente.getNome() + ". Selecione o cliente na lista."
+                );
+            }
             if (existente.getEmail() == null || existente.getEmail().isBlank()) {
                 // Cliente legado sem e-mail: aproveita o e-mail informado no cadastro rápido.
                 existente.setEmail(email);
@@ -177,6 +183,19 @@ public class ClienteService {
             throw new RecursoNaoEncontradoException("Cliente não encontrado.");
         }
         return cliente;
+    }
+
+    static boolean mesmoNome(String nomeA, String nomeB) {
+        return normalizarNomeComparacao(nomeA).equals(normalizarNomeComparacao(nomeB));
+    }
+
+    private static String normalizarNomeComparacao(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        String semAcentos = Normalizer.normalize(valor, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return semAcentos.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     private String normalizarEmail(String valor) {

@@ -12,6 +12,7 @@ import {
   formatarMoeda,
   formatarTelefone,
   hojeIsoNoFuso,
+  mesmoNomeCliente,
   normalizarTelefoneBr
 } from '../utils/format.utils';
 
@@ -470,7 +471,9 @@ export class AgendamentoModalComponent {
           if (this.cadastrarClienteNaHora() && this.novoClienteTelefone) {
             const telefoneProcurado = normalizarTelefoneBr(this.novoClienteTelefone) ?? this.novoClienteTelefone.trim();
             const existente = lista.find(
-              (c) => (normalizarTelefoneBr(c.telefone) ?? c.telefone.trim()) === telefoneProcurado
+              (c) =>
+                (normalizarTelefoneBr(c.telefone) ?? c.telefone.trim()) === telefoneProcurado &&
+                mesmoNomeCliente(c.nome, this.novoClienteNome)
             );
             if (existente) {
               this.cadastrarClienteNaHora.set(false);

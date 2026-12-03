@@ -8,6 +8,7 @@ import com.agendafacil.dto.agendamento.NovoClienteRapidoRequest;
 import com.agendafacil.dto.auth.CadastroRequest;
 import com.agendafacil.dto.cliente.ClienteRequest;
 import com.agendafacil.dto.servico.ServicoRequest;
+import com.agendafacil.repository.AgendamentoRepository;
 import com.agendafacil.repository.ClienteRepository;
 import com.agendafacil.repository.UsuarioRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,6 +45,9 @@ class ClienteEmailObrigatorioIntegrationTest {
 
     @Autowired
     private ClienteRepository clienteRepository;
+
+    @Autowired
+    private AgendamentoRepository agendamentoRepository;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -87,8 +91,8 @@ class ClienteEmailObrigatorioIntegrationTest {
     }
 
     @Test
-    @DisplayName("Cadastro rápido no agendamento exige e-mail e completa o e-mail de cliente legado sem duplicar")
-    void cadastroRapidoExigeEmailECompletaLegado() throws Exception {
+    @DisplayName("Cadastro rápido: barra telefone de cliente ativo com nome diferente (409 intacto) e reaproveita quando nome é igual")
+    void cadastroRapidoValidaNomeDoClienteAtivoEReaproveitaQuandoIgual() throws Exception {
         String emailProf = "prof_" + UUID.randomUUID().toString().substring(0, 8) + "@teste.com";
         String token = cadastrar(emailProf);
         long servicoId = criarServico(token);
@@ -102,36 +106,69 @@ class ClienteEmailObrigatorioIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos['novoCliente.email']").value("O e-mail do cliente é obrigatório."));
 
-        // Cliente legado (anterior à regra) gravado sem e-mail direto no banco
+        // Cliente legado ativo gravado sem e-mail direto no banco
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailProf).orElseThrow();
         Cliente legado = new Cliente();
         legado.setUsuario(usuario);
-        legado.setNome("Legado Sem Email");
+        legado.setNome("João Conceição");
         legado.setTelefone("+5531982220002");
+        legado.setObservacoes("Cliente antigo");
         legado.setAtivo(true);
         long idLegado = clienteRepository.save(legado).getId();
 
-        // Cadastro rápido com o mesmo telefone -> reaproveita o legado e preenche o e-mail
+        // 1a) Mesmo telefone de cliente ativo (mesmo sem e-mail), porém NOME DIFERENTE -> 409 e cadastro intacto
         mockMvc.perform(post("/api/agendamentos")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(agendamentoRapido(
-                                new NovoClienteRapidoRequest("Legado Sem Email", "(31) 98222-0002", "Legado@Teste.com"), servicoId, 10))))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.clienteId").value(idLegado));
+                                new NovoClienteRapidoRequest("Pedro Alves", "(31) 98222-0002", "pedro@teste.com"), servicoId, 10))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensagem").value("Este telefone já pertence a João Conceição. Selecione o cliente na lista."));
 
-        assertThat(clienteRepository.findById(idLegado).orElseThrow().getEmail()).isEqualTo("legado@teste.com");
+        Cliente legadoAposConflito = clienteRepository.findById(idLegado).orElseThrow();
+        assertThat(legadoAposConflito.getNome()).isEqualTo("João Conceição");
+        assertThat(legadoAposConflito.getEmail()).isNull();
+        assertThat(legadoAposConflito.getObservacoes()).isEqualTo("Cliente antigo");
+        assertThat(agendamentoRepository.existsByClienteId(idLegado)).isFalse();
 
-        // Cadastro rápido com e-mail diferente para cliente que já tem e-mail -> não sobrescreve
+        // 2) Nome IGUAL (diferindo em maiúsculas, acentos e espaços extras) e cliente sem e-mail -> 201 e preenche o e-mail
         mockMvc.perform(post("/api/agendamentos")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(agendamentoRapido(
-                                new NovoClienteRapidoRequest("Legado Sem Email", "31982220002", "outro@teste.com"), servicoId, 11))))
+                                new NovoClienteRapidoRequest("  JOAO   CONCEICAO  ", "(31) 98222-0002", "Joao.Conceicao@Teste.com"), servicoId, 10))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.clienteId").value(idLegado));
 
-        assertThat(clienteRepository.findById(idLegado).orElseThrow().getEmail()).isEqualTo("legado@teste.com");
+        Cliente legadoComEmail = clienteRepository.findById(idLegado).orElseThrow();
+        assertThat(legadoComEmail.getNome()).isEqualTo("João Conceição");
+        assertThat(legadoComEmail.getEmail()).isEqualTo("joao.conceicao@teste.com");
+        assertThat(legadoComEmail.getObservacoes()).isEqualTo("Cliente antigo");
+
+        // 3) Nome IGUAL (diferindo em maiúsculas/acentos/espaços) e cliente JÁ COM e-mail -> 201 e mantém o e-mail original
+        mockMvc.perform(post("/api/agendamentos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(agendamentoRapido(
+                                new NovoClienteRapidoRequest("joão  conceicao", "031982220002", "outro@teste.com"), servicoId, 11))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.clienteId").value(idLegado));
+
+        assertThat(clienteRepository.findById(idLegado).orElseThrow().getEmail()).isEqualTo("joao.conceicao@teste.com");
+
+        // 1b) Cliente ativo já com e-mail + tentativa com NOME DIFERENTE -> 409 e cadastro intacto
+        mockMvc.perform(post("/api/agendamentos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(agendamentoRapido(
+                                new NovoClienteRapidoRequest("Maria Souza", "31 98222-0002", "maria@teste.com"), servicoId, 12))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensagem").value("Este telefone já pertence a João Conceição. Selecione o cliente na lista."));
+
+        Cliente legadoFinal = clienteRepository.findById(idLegado).orElseThrow();
+        assertThat(legadoFinal.getNome()).isEqualTo("João Conceição");
+        assertThat(legadoFinal.getEmail()).isEqualTo("joao.conceicao@teste.com");
+        assertThat(legadoFinal.getObservacoes()).isEqualTo("Cliente antigo");
     }
 
     private org.springframework.test.web.servlet.ResultActions postarCliente(String token, ClienteRequest req) throws Exception {
