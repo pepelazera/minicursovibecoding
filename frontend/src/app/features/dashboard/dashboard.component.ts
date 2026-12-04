@@ -63,14 +63,14 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
         @if (r.agendamentosSemBaixa > 0 || r.contatosPendentesAntigos > 0) {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             @if (r.agendamentosSemBaixa > 0) {
-              <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+              <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-100">
                 <div class="flex items-start gap-3">
                   <span class="text-lg leading-none mt-0.5">⚠️</span>
                   <div>
                     <p class="text-sm font-bold">
                       Você tem {{ r.agendamentosSemBaixa }} {{ r.agendamentosSemBaixa === 1 ? 'agendamento sem baixa' : 'agendamentos sem baixa' }}
                     </p>
-                    <p class="text-xs text-amber-800 mt-0.5">
+                    <p class="text-xs text-amber-800 dark:text-amber-200/90 mt-0.5">
                       Atendimentos de semanas passadas que continuam como agendados.
                     </p>
                   </div>
@@ -86,14 +86,14 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
             }
 
             @if (r.contatosPendentesAntigos > 0) {
-              <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+              <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-100">
                 <div class="flex items-start gap-3">
                   <span class="text-lg leading-none mt-0.5">💬</span>
                   <div>
                     <p class="text-sm font-bold">
                       {{ r.contatosPendentesAntigos }} {{ r.contatosPendentesAntigos === 1 ? 'contato pendente de meses anteriores' : 'contatos pendentes de meses anteriores' }}
                     </p>
-                    <p class="text-xs text-amber-800 mt-0.5">
+                    <p class="text-xs text-amber-800 dark:text-amber-200/90 mt-0.5">
                       Conversas antigas aguardando retorno ou desfecho.
                     </p>
                   </div>
@@ -129,7 +129,7 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
           </a>
 
           <a [routerLink]="['/agenda']" [queryParams]="{ aba: 'fila' }" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:border-blue-300 transition shadow-sm">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
               Fila de espera
             </span>
             <p class="mt-3 text-2xl sm:text-3xl font-bold text-slate-900">{{ r.totalFilaEspera }}</p>
@@ -137,7 +137,7 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
           </a>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
               Balanço do mês
             </span>
             <div class="mt-3 flex items-baseline gap-3">
@@ -232,17 +232,17 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
               </div>
 
               <div class="grid grid-cols-3 gap-2.5">
-                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'PENDENTE' }" class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-center hover:bg-amber-100/70 transition">
-                  <p class="text-xl font-bold text-amber-700">{{ r.contatosDoMes.pendentes }}</p>
-                  <p class="text-[11px] font-semibold text-amber-800 mt-0.5">Pendentes</p>
+                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'PENDENTE' }" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-center hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition">
+                  <p class="text-xl font-bold text-amber-700 dark:text-amber-300">{{ r.contatosDoMes.pendentes }}</p>
+                  <p class="text-[11px] font-semibold text-amber-800 dark:text-amber-200 mt-0.5">Pendentes</p>
                 </a>
-                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'CONCLUIDO' }" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center hover:bg-emerald-100/70 transition">
-                  <p class="text-xl font-bold text-emerald-700">{{ r.contatosDoMes.concluidos }}</p>
-                  <p class="text-[11px] font-semibold text-emerald-800 mt-0.5">Concluídos</p>
+                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'CONCLUIDO' }" class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-center hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50 transition">
+                  <p class="text-xl font-bold text-emerald-700 dark:text-emerald-300">{{ r.contatosDoMes.concluidos }}</p>
+                  <p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 mt-0.5">Concluídos</p>
                 </a>
-                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'MAL_SUCEDIDO' }" class="p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-center hover:bg-rose-100/70 transition">
-                  <p class="text-xl font-bold text-rose-700">{{ r.contatosDoMes.malSucedidos }}</p>
-                  <p class="text-[11px] font-semibold text-rose-800 mt-0.5">Mal-sucedidos</p>
+                <a [routerLink]="['/contatos']" [queryParams]="{ status: 'MAL_SUCEDIDO' }" class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/60 text-center hover:bg-rose-100/70 dark:hover:bg-rose-900/50 transition">
+                  <p class="text-xl font-bold text-rose-700 dark:text-rose-300">{{ r.contatosDoMes.malSucedidos }}</p>
+                  <p class="text-[11px] font-semibold text-rose-800 dark:text-rose-200 mt-0.5">Mal-sucedidos</p>
                 </a>
               </div>
             </div>

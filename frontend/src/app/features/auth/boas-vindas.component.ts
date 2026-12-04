@@ -13,14 +13,14 @@ import { ThemeToggleComponent } from '../../shared/components/theme-toggle.compo
         src="boas-vindas-esquerda.svg"
         alt=""
         aria-hidden="true"
-        class="anim-flutuar pointer-events-none select-none absolute -left-24 bottom-0 w-72 sm:-left-16 sm:w-96 lg:left-0 lg:w-[28rem] opacity-60 sm:opacity-100"
+        class="anim-flutuar pointer-events-none select-none absolute -left-28 -bottom-12 w-56 sm:-left-24 sm:-bottom-10 sm:w-64 lg:-left-16 lg:bottom-0 lg:w-80 xl:left-0 xl:w-[25rem] opacity-35 sm:opacity-45 lg:opacity-80 xl:opacity-100"
         style="--rot: 0deg"
       />
       <img
         src="boas-vindas-direita.svg"
         alt=""
         aria-hidden="true"
-        class="anim-flutuar pointer-events-none select-none absolute -right-24 top-0 w-72 sm:-right-16 sm:w-96 lg:right-0 lg:w-[28rem] opacity-60 sm:opacity-100"
+        class="anim-flutuar pointer-events-none select-none absolute -right-28 -top-12 w-56 sm:-right-24 sm:-top-10 sm:w-64 lg:-right-16 lg:top-0 lg:w-80 xl:right-0 xl:w-[25rem] opacity-35 sm:opacity-45 lg:opacity-80 xl:opacity-100"
         style="--rot: 0deg; animation-delay: -3.5s"
       />
 

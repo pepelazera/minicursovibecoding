@@ -2,7 +2,7 @@
 
 > **Substitui oficialmente:** [`docs/ia-agendamento-notificacoes.md`](ia-agendamento-notificacoes.md)
 >
-> **Status atual:** **Bloco 0** concluído e commitado na branch `fix/bugs-producao` (`c11adc9`). Próximo passo: **Etapa A** (aguardando instrução do usuário para merge de `fix/bugs-producao` na `main` + checagem de telefones duplicados no Supabase antes de convergir e subir `feature/ia-agendamento-notificacoes`).
+> **Status atual:** **Bloco 0** mergeado na `main` (`7a586ce`, PR #1) e conferido em produção. **Etapa A em andamento:** consulta de telefones duplicados no Supabase retornou **0 linhas** (`8 clientes em 2 contas`, `flyway_schema_history` com `V1` e `V2`); `main` (`7a586ce`) convergida na `feature/ia-agendamento-notificacoes` com conflitos resolvidos e suíte verde (`mvn test`: 32/32; `npm run build` OK; `ng test`: 12/12). Aguardando `"ok"` para commitar o merge na `feature/ia-agendamento-notificacoes` e subir os Blocos 1–2 para a `main`.
 >
 > **Ambiente de teste local (temporário):** enquanto a máquina só tiver Java 26, rodar `mvn -f backend/pom.xml test -DargLine="-Dnet.bytebuddy.experimental=true"` (o ByteBuddy do Spring Boot 3.4.3 não suporta Java 26). Não alterar testes nem `pom.xml` por isso; o alvo de produção permanece Java 21. No frontend, `npm test` usa Karma + Chrome; sem Google Chrome instalado, rodar `cd frontend && npm run build && CHROME_BIN="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" npx ng test --watch=false --browsers=ChromeHeadless`.
 
@@ -70,6 +70,11 @@
   - **Modal de novo agendamento e acessibilidade:** estados de *"Carregando..."* antes de abrir os selects de Cliente/Serviço (sem alterações conflituosas com a `feature/ia-agendamento-notificacoes`) e `aria-label` em todos os botões de ícone; novos testes adicionados em `app.spec.ts`.
 
 - [ ] **Etapa A — Convergência e subida dos Blocos 0, 1 e 2 para a `main` (Decisão e comando do usuário)**
+  - *Progresso atual (2026-12-04):*
+    - **Passo 1 concluído:** PR #1 (`fix/bugs-producao`) mergeado na `main` (`7a586ce`) e validado em produção pelo usuário.
+    - **Consulta Supabase concluída:** **0 linhas** duplicadas (`8 clientes em 2 contas`; `flyway_schema_history` em produção apenas com `V1` e `V2`).
+    - **Passo 2 concluído (aguardando `"ok"` para commit):** `main` (`7a586ce`) convergida em `feature/ia-agendamento-notificacoes`, conflitos resolvidos em `agendamento-modal.component.ts` e `clientes.component.ts` preservando Bloco 0 + Blocos 1–2, e suíte completa validada (`mvn test`: 32/32; `npm run build` OK; `ng test`: 12/12).
+    - **Pendente:** `"ok"` do usuário para commitar o merge na `feature/ia-agendamento-notificacoes` e posterior subida para a `main` (Passo 3).
   - O usuário executa manualmente no SQL Editor do Supabase a consulta somente leitura de telefones duplicados normalizados:
     ```sql
     WITH d AS (

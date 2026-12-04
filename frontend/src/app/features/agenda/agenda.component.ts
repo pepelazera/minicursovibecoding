@@ -110,44 +110,58 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
       }
 
       <!-- 4 Abas -->
-      <div class="flex overflow-x-auto gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
-        <button
-          type="button"
-          (click)="selecionarAba('semana')"
-          [class]="classeAba('semana')"
+      <div class="relative">
+        <div
+          (scroll)="aoRolarAbas($event)"
+          class="flex overflow-x-auto gap-1 sm:gap-1.5 bg-slate-200/70 dark:bg-slate-800/80 p-1 pr-7 sm:pr-1 rounded-2xl"
         >
-          Esta semana
-          @if (totalNaSemana() > 0) {
-            <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] bg-blue-100 text-blue-700">{{ totalNaSemana() }}</span>
-          }
-        </button>
+          <button
+            type="button"
+            (click)="selecionarAba('semana')"
+            [class]="classeAba('semana')"
+          >
+            Esta semana
+            @if (totalNaSemana() > 0) {
+              <span class="ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-200">{{ totalNaSemana() }}</span>
+            }
+          </button>
 
-        <button
-          type="button"
-          (click)="selecionarAba('fila')"
-          [class]="classeAba('fila')"
-        >
-          Fila de espera
-          @if (totalNaFila() > 0) {
-            <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] bg-indigo-100 text-indigo-700">{{ totalNaFila() }}</span>
-          }
-        </button>
+          <button
+            type="button"
+            (click)="selecionarAba('fila')"
+            [class]="classeAba('fila')"
+          >
+            Fila de espera
+            @if (totalNaFila() > 0) {
+              <span class="ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-200">{{ totalNaFila() }}</span>
+            }
+          </button>
 
-        <button
-          type="button"
-          (click)="selecionarAba('concluidos')"
-          [class]="classeAba('concluidos')"
-        >
-          Concluídos
-        </button>
+          <button
+            type="button"
+            (click)="selecionarAba('concluidos')"
+            [class]="classeAba('concluidos')"
+          >
+            Concluídos
+          </button>
 
-        <button
-          type="button"
-          (click)="selecionarAba('desmarcados')"
-          [class]="classeAba('desmarcados')"
-        >
-          Desmarcados
-        </button>
+          <button
+            type="button"
+            (click)="selecionarAba('desmarcados')"
+            [class]="classeAba('desmarcados')"
+          >
+            Desmarcados
+          </button>
+        </div>
+
+        @if (!abasRoladasAteFim()) {
+          <div
+            aria-hidden="true"
+            class="pointer-events-none sm:hidden absolute inset-y-1 right-1 w-9 rounded-r-xl bg-gradient-to-l from-slate-200 dark:from-slate-800 via-slate-200/85 dark:via-slate-800/85 to-transparent flex items-center justify-end pr-1.5 text-slate-500 dark:text-slate-300 text-xs font-bold"
+          >
+            ›
+          </div>
+        }
       </div>
 
       <!-- Estado de Erro -->
@@ -211,6 +225,7 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
                       type="button"
                       (click)="modalAgendamento.abrirNovo({ dataInicial: dia.data })"
                       [class]="dia.hoje ? 'w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold cursor-pointer' : 'w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer'"
+                      [attr.aria-label]="'Agendar em ' + dia.dataFormatada"
                       title="Agendar neste dia"
                     >
                       +
@@ -257,6 +272,7 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
                             type="button"
                             (click)="abrirModalDesmarcar(ag)"
                             class="py-1 px-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium cursor-pointer"
+                            aria-label="Desmarcar agendamento"
                             title="Desmarcar"
                           >
                             ✕
@@ -265,6 +281,7 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
                             type="button"
                             (click)="modalAgendamento.abrirReagendamento(ag)"
                             class="py-1 px-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium cursor-pointer"
+                            aria-label="Reagendar agendamento"
                             title="Reagendar"
                           >
                             📅
@@ -273,6 +290,7 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
                             type="button"
                             (click)="modalAgendamento.abrirEdicao(ag)"
                             class="py-1 px-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium cursor-pointer"
+                            aria-label="Editar agendamento"
                             title="Editar"
                           >
                             ✎
@@ -527,7 +545,7 @@ type AbaAgenda = 'semana' | 'fila' | 'concluidos' | 'desmarcados';
             </div>
             <button
               type="submit"
-              class="self-end px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer"
+              class="self-end px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold cursor-pointer"
             >
               Filtrar
             </button>
@@ -680,6 +698,7 @@ export class AgendaComponent {
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly diasAbertosMobile = signal<Record<string, boolean>>({});
+  readonly abasRoladasAteFim = signal(false);
 
   readonly agendamentoParaDesmarcar = signal<Agendamento | null>(null);
   motivoDesmarcar = '';
@@ -722,11 +741,19 @@ export class AgendaComponent {
     this.abaAtiva.set(aba);
   }
 
+  aoRolarAbas(event: Event): void {
+    const el = event.target as HTMLElement;
+    const noFim = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    if (this.abasRoladasAteFim() !== noFim) {
+      this.abasRoladasAteFim.set(noFim);
+    }
+  }
+
   classeAba(aba: AbaAgenda): string {
-    const base = 'flex-1 min-w-fit py-2 px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ';
+    const base = 'flex-1 min-w-fit py-2 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ';
     return this.abaAtiva() === aba
-      ? base + 'bg-white text-slate-900 shadow-sm'
-      : base + 'text-slate-600 hover:text-slate-900';
+      ? base + 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+      : base + 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
   }
 
   recarregarAbaAtual(): void {

@@ -328,7 +328,7 @@ import {
               <h2 class="text-lg font-bold text-slate-900">
                 {{ contatoEditandoId() ? 'Editar contato' : 'Novo contato' }}
               </h2>
-              <button type="button" (click)="modalContatoAberto.set(false)" class="p-2 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+              <button type="button" (click)="modalContatoAberto.set(false)" aria-label="Fechar modal de contato" class="p-2 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
             </div>
 
             <form (ngSubmit)="salvarContato()" class="p-5 overflow-y-auto space-y-3.5">
