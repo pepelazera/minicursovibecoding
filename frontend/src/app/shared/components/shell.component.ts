@@ -113,7 +113,7 @@ import { ToastContainerComponent } from './toast-container.component';
       </aside>
 
       <!-- Header Mobile (com botão Novo Agendamento sempre visível) -->
-      <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+      <header class="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
             AF
@@ -122,12 +122,23 @@ import { ToastContainerComponent } from './toast-container.component';
             {{ auth.usuario()?.nomeNegocio || 'Agenda Fácil' }}
           </span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <app-theme-toggle />
           <button
             type="button"
+            (click)="auth.logout()"
+            aria-label="Sair da conta"
+            title="Sair da conta"
+            class="w-9 h-9 rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 shadow-sm transition cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+            </svg>
+          </button>
+          <button
+            type="button"
             (click)="modalAgendamento.abrirNovo()"
-            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap cursor-pointer"
           >
             + Novo agendamento
           </button>
@@ -185,7 +196,7 @@ import { ToastContainerComponent } from './toast-container.component';
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-1a4 4 0 00-3-3.87M9 20H4v-1a4 4 0 013-3.87m9-4.13a4 4 0 10-8 0 4 4 0 008 0z" />
             </svg>
-            <span class="truncate max-w-[64px]">{{ auth.rotuloPlural() }}</span>
+            <span class="truncate max-w-[72px]">{{ auth.rotuloPlural() }}</span>
           </a>
 
           <a

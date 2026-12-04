@@ -20,6 +20,7 @@ html.dark .bg-white { background-color: #0f172a; }
 html.dark .bg-slate-50 { background-color: #020617; }
 html.dark .bg-slate-100 { background-color: #1e293b; }
 html.dark .bg-blue-50 { background-color: rgb(30 58 138 / 0.35); }
+html.dark .text-blue-700 { color: #93c5fd; }
 html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #1e293b; }
 html.dark .border-slate-300 { border-color: #334155; }
 html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9; }

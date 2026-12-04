@@ -151,7 +151,7 @@ import {
               <h2 class="text-lg font-bold text-slate-900">
                 {{ editandoId() ? 'Editar ' + auth.rotuloSingularMin() : 'Novo ' + auth.rotuloSingularMin() }}
               </h2>
-              <button type="button" (click)="modalFormAberto.set(false)" class="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+              <button type="button" (click)="modalFormAberto.set(false)" aria-label="Fechar modal" class="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
             </div>
 
             <form (ngSubmit)="salvar()" class="space-y-3.5">
@@ -228,6 +228,7 @@ import {
               <button
                 type="button"
                 (click)="detalheSelecionado.set(null)"
+                aria-label="Fechar histórico"
                 class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 ✕

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle.component';
 import { extrairMensagemErro } from '../../shared/utils/format.utils';
@@ -83,20 +84,31 @@ import { extrairMensagemErro } from '../../shared/utils/format.utils';
               <button
                 type="submit"
                 [disabled]="carregando()"
-                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                {{ carregando() ? 'Entrando...' : 'Entrar' }}
+                @if (carregando()) {
+                  <svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                    <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                  </svg>
+                  <span>Entrando...</span>
+                } @else {
+                  <span>Entrar</span>
+                }
               </button>
             </form>
 
             <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
-              <button
-                type="button"
-                (click)="preencherDemo()"
-                class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs transition cursor-pointer"
-              >
-                Usar conta de demonstração (demo&#64;agendafacil.com)
-              </button>
+              @if (exibirDemo) {
+                <button
+                  type="button"
+                  [disabled]="carregando()"
+                  (click)="preencherDemo()"
+                  class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs transition cursor-pointer"
+                >
+                  Usar conta de demonstração (demo&#64;agendafacil.com)
+                </button>
+              }
 
               <p class="text-center text-sm text-slate-600 dark:text-slate-400">
                 Ainda não tem conta?
@@ -115,6 +127,7 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  exibirDemo = !environment.production;
   email = '';
   senha = '';
   readonly carregando = signal(false);
@@ -140,6 +153,7 @@ export class LoginComponent {
   }
 
   preencherDemo(): void {
+    if (!this.exibirDemo || this.carregando()) return;
     this.email = 'demo@agendafacil.com';
     this.senha = 'demo123';
     this.entrar();

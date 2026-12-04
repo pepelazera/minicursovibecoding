@@ -84,14 +84,14 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
               <label class="block text-xs font-semibold text-slate-700 mb-1">
                 Como chamar quem é atendido *
               </label>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
                 @for (op of opcoesRotulo; track op.valor) {
                   <button
                     type="button"
                     (click)="rotuloCliente = op.valor"
                     [class]="rotuloCliente === op.valor
-                      ? 'py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs cursor-pointer'
-                      : 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-xs cursor-pointer'"
+                      ? 'py-2.5 px-2 sm:px-3 rounded-xl border-2 border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-200 font-bold text-xs text-center whitespace-nowrap cursor-pointer'
+                      : 'py-2.5 px-2 sm:px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs text-center whitespace-nowrap cursor-pointer'"
                   >
                     {{ op.texto }}
                   </button>
@@ -100,7 +100,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <span class="text-xs text-slate-400">Conta: {{ email }}</span>
             <button
               type="submit"
@@ -115,7 +115,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
 
       <!-- Seção 2: Cadastro de Serviços -->
       <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Serviços oferecidos</h2>
             <p class="text-xs text-slate-500">Defina a duração padrão e o preço (opcional)</p>
@@ -123,7 +123,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
           <button
             type="button"
             (click)="abrirNovoServico()"
-            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-semibold shrink-0 cursor-pointer"
           >
             + Novo serviço
           </button>
@@ -158,7 +158,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
                   <button
                     type="button"
                     (click)="abrirEdicaoServico(s)"
-                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer"
+                    class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer"
                   >
                     Editar
                   </button>
@@ -166,7 +166,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
                     <button
                       type="button"
                       (click)="removerServico(s)"
-                      class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 dark:border dark:border-rose-800/60 text-xs font-medium cursor-pointer"
                     >
                       Remover
                     </button>
@@ -174,7 +174,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
                     <button
                       type="button"
                       (click)="reativarServico(s)"
-                      class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 dark:border dark:border-emerald-800/60 text-xs font-medium cursor-pointer"
                     >
                       Reativar
                     </button>
@@ -191,7 +191,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
         <button
           type="button"
           (click)="auth.logout()"
-          class="w-full py-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-sm font-semibold cursor-pointer"
+          class="w-full py-3 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-sm font-semibold cursor-pointer"
         >
           Sair da conta
         </button>
@@ -205,7 +205,7 @@ import { extrairMensagemErro, formatarMoeda } from '../../shared/utils/format.ut
               <h3 class="text-lg font-bold text-slate-900">
                 {{ servicoEditandoId() ? 'Editar serviço' : 'Novo serviço' }}
               </h3>
-              <button type="button" (click)="modalServicoAberto.set(false)" class="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+              <button type="button" (click)="modalServicoAberto.set(false)" aria-label="Fechar modal de serviço" class="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
             </div>
 
             <form (ngSubmit)="salvarServico()" class="space-y-3.5">
