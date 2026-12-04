@@ -2,7 +2,7 @@
 
 > **Substitui oficialmente:** [`docs/ia-agendamento-notificacoes.md`](ia-agendamento-notificacoes.md)
 >
-> **Status atual:** Plano revisado e adotado na branch `feature/ia-agendamento-notificacoes`. Próximo passo imediato: iniciar o **Bloco 0** (branch `fix/bugs-producao` a partir da `main`).
+> **Status atual:** **Bloco 0** concluído e commitado na branch `fix/bugs-producao` (`c11adc9`). Próximo passo: **Etapa A** (aguardando instrução do usuário para merge de `fix/bugs-producao` na `main` + checagem de telefones duplicados no Supabase antes de convergir e subir `feature/ia-agendamento-notificacoes`).
 >
 > **Ambiente de teste local (temporário):** enquanto a máquina só tiver Java 26, rodar `mvn -f backend/pom.xml test -DargLine="-Dnet.bytebuddy.experimental=true"` (o ByteBuddy do Spring Boot 3.4.3 não suporta Java 26). Não alterar testes nem `pom.xml` por isso; o alvo de produção permanece Java 21. No frontend, `npm test` usa Karma + Chrome; sem Google Chrome instalado, rodar `cd frontend && npm run build && CHROME_BIN="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" npx ng test --watch=false --browsers=ChromeHeadless`.
 
@@ -62,17 +62,12 @@
 
 ## 4. Ordem das Entregas e Checklist
 
-- [ ] **Bloco 0 — Bugs de produção** *(branch `fix/bugs-producao` a partir da `main`, PR pequeno, sem migração Flyway; não criar nem editar `docs/saas-agenda-facil.md` dentro dela — registrar a conclusão aqui na `feature/ia-agendamento-notificacoes` após o término)*
-  - **`/login`:** exibir o botão *"Usar conta de demonstração"* **somente em ambiente `dev`** (nunca criar conta demo compartilhada em produção: senha pública + dados compartilhados entre visitantes = risco de segurança e LGPD). Corrigir também o spinner sobreposto ao texto do botão.
-  - **Mobile (`390px`):**
-    - Adicionar acesso claro para *"Sair da conta"* no header ou menu mobile (atualmente existe apenas na barra lateral oculta no celular);
-    - Corrigir truncamento do rótulo *"Paciente"* em `/configuracoes`;
-    - Corrigir sobreposição dos SVGs em `/boas-vindas` (~`768px`);
-    - Nas abas horizontais de `/agenda`, tornar evidente a existência da 4ª aba (ex.: fade/gradiente na borda direita ou ajuste de largura).
-  - **Modo noturno:** corrigir contraste dos botões `bg-slate-900` em `/configuracoes` (*+ Novo serviço*, seletor ativo, *Remover*) e dos cards pastel de *"Contatos do mês"* no `/dashboard`.
-  - **Modal de novo agendamento:** impedir que os selects de Cliente e Serviço abram vazios antes da carga terminar (exibir estado de *"Carregando..."*) e adicionar `aria-label` em todos os botões de ícone.
-  - **Restrições do Bloco 0:** apenas correções (sem funcionalidades novas como KPI de faturamento ou *"Esqueci minha senha"*). Manter as alterações em `agendamento-modal.component.ts` e `clientes.component.ts` mínimas e cirúrgicas para simplificar o merge posterior com `feature/ia-agendamento-notificacoes`.
-  - *Validação:* `mvn test` + `npm run build` + `ng test` verdes + conferência visual mobile (`390px`), tablet (`768px`) e dark mode.
+- [x] **Bloco 0 — Bugs de produção** *(branch `fix/bugs-producao` a partir da `main`, PR pequeno, sem migração Flyway; não criar nem editar `docs/saas-agenda-facil.md` dentro dela — registrar a conclusão aqui na `feature/ia-agendamento-notificacoes` após o término)*
+  - *Status:* Concluído, validado e commitado em `fix/bugs-producao` (`c11adc9`) em 2026-12-04 (`mvn test`: 7/7; `npm run build` OK; `ng test`: 6/6).
+  - **`/login`:** botão *"Usar conta de demonstração"* restrito a `!environment.production` (`dev`), spinner SVG inline alinhado no botão *Entrar* e bolinha do cursor ocultada sobre controles interativos.
+  - **Mobile (`390px`) e Tablet (`~768px`):** botão *"Sair da conta"* adicionado no header mobile, rótulos *Cliente / Paciente / Aluno* sem truncamento em `/configuracoes`, SVGs laterais de `/boas-vindas` ajustados para não sobrepor o conteúdo em `~768px` e indicador visual com fade + seta `›` nas abas horizontais de `/agenda`.
+  - **Modo noturno:** contraste corrigido em `/configuracoes` (*+ Novo serviço*, seletor ativo, *Editar*, *Remover*, *Reativar*, *Sair da conta* mobile), `/dashboard` (cards pastel de *Contatos do mês* e banners/pílulas), `/agenda` e `styles.css`.
+  - **Modal de novo agendamento e acessibilidade:** estados de *"Carregando..."* antes de abrir os selects de Cliente/Serviço (sem alterações conflituosas com a `feature/ia-agendamento-notificacoes`) e `aria-label` em todos os botões de ícone; novos testes adicionados em `app.spec.ts`.
 
 - [ ] **Etapa A — Convergência e subida dos Blocos 0, 1 e 2 para a `main` (Decisão e comando do usuário)**
   - O usuário executa manualmente no SQL Editor do Supabase a consulta somente leitura de telefones duplicados normalizados:
