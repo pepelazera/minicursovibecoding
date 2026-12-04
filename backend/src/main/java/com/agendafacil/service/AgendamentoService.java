@@ -10,7 +10,6 @@ import com.agendafacil.dto.comum.PaginaResponse;
 import com.agendafacil.exception.RecursoNaoEncontradoException;
 import com.agendafacil.exception.RegraNegocioException;
 import com.agendafacil.repository.AgendamentoRepository;
-import com.agendafacil.repository.ClienteRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -28,7 +27,6 @@ public class AgendamentoService {
     private static final Instant LIMITE_MAX = Instant.parse("2999-12-31T23:59:59Z");
 
     private final AgendamentoRepository agendamentoRepository;
-    private final ClienteRepository clienteRepository;
     private final ClienteService clienteService;
     private final ServicoService servicoService;
     private final UsuarioSupportService usuarioSupportService;
@@ -36,14 +34,12 @@ public class AgendamentoService {
 
     public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
-            ClienteRepository clienteRepository,
             ClienteService clienteService,
             ServicoService servicoService,
             UsuarioSupportService usuarioSupportService,
             Clock clock
     ) {
         this.agendamentoRepository = agendamentoRepository;
-        this.clienteRepository = clienteRepository;
         this.clienteService = clienteService;
         this.servicoService = servicoService;
         this.usuarioSupportService = usuarioSupportService;
@@ -380,12 +376,12 @@ public class AgendamentoService {
             return clienteService.buscarObrigatorio(usuario.getId(), request.clienteId());
         }
         if (request.novoCliente() != null) {
-            Cliente novo = new Cliente();
-            novo.setUsuario(usuario);
-            novo.setNome(request.novoCliente().nome().trim());
-            novo.setTelefone(request.novoCliente().telefone().trim());
-            novo.setAtivo(true);
-            return clienteRepository.save(novo);
+            return clienteService.buscarOuCriarOuReativarRapido(
+                    usuario,
+                    request.novoCliente().nome(),
+                    request.novoCliente().telefone(),
+                    request.novoCliente().email()
+            );
         }
         throw new RegraNegocioException("Selecione um cliente existente ou informe nome e telefone para cadastrar na hora.");
     }

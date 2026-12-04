@@ -76,7 +76,7 @@ class IsolamentoEFluxoApiIntegrationTest {
         mockMvc.perform(put("/api/clientes/" + clienteA)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenB)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new ClienteRequest("Invasão", "000", null, null))))
+                        .content(objectMapper.writeValueAsString(new ClienteRequest("Invasão", "(11) 90000-0000", "invasao@teste.com", null))))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(delete("/api/servicos/" + servicoA)
@@ -171,7 +171,7 @@ class IsolamentoEFluxoApiIntegrationTest {
     }
 
     private Long criarCliente(String token, String nome, String telefone) throws Exception {
-        ClienteRequest req = new ClienteRequest(nome, telefone, null, null);
+        ClienteRequest req = new ClienteRequest(nome, telefone, "cliente." + System.nanoTime() + "@teste.com", null);
         MvcResult res = mockMvc.perform(post("/api/clientes")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)

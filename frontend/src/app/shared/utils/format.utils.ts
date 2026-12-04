@@ -42,6 +42,52 @@ export function deslocarMes(anoMes: string, delta: number): string {
   return `${novoAno}-${novoMes}`;
 }
 
+/**
+ * Mesma regra do TelefoneUtils do backend: devolve o telefone brasileiro em E.164 (+55DDDNÚMERO)
+ * ou null quando não for possível normalizar (ex.: sem DDD).
+ */
+export function normalizarTelefoneBr(valor: string | null | undefined): string | null {
+  if (!valor) return null;
+  let digitos = valor.replace(/\D/g, '');
+  if (/^0[1-9][1-9]\d{8,9}$/.test(digitos)) {
+    digitos = digitos.substring(1);
+  }
+  if (/^[1-9][1-9](9\d{8}|[2-9]\d{7})$/.test(digitos)) return `+55${digitos}`;
+  if (/^55[1-9][1-9](9\d{8}|[2-9]\d{7})$/.test(digitos)) return `+${digitos}`;
+  return null;
+}
+
+/** Validação simples de formato; a validação definitiva é a do backend (@Email). */
+export function emailValido(valor: string | null | undefined): boolean {
+  return !!valor && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
+}
+
+/** Compara dois nomes ignorando maiúsculas/minúsculas, acentos e espaços extras. */
+export function mesmoNomeCliente(
+  nomeA: string | null | undefined,
+  nomeB: string | null | undefined
+): boolean {
+  const norm = (v: string | null | undefined) =>
+    (v ?? '')
+      .normalize('NFD')
+      .replace(/\p{M}+/gu, '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  return norm(nomeA) === norm(nomeB);
+}
+
+/** Exibe +5511998123401 como (11) 99812-3401; valores fora do padrão aparecem como vieram. */
+export function formatarTelefone(valor: string | null | undefined): string {
+  if (!valor) return '';
+  const normalizado = normalizarTelefoneBr(valor);
+  if (!normalizado) return valor;
+  const ddd = normalizado.substring(3, 5);
+  const numero = normalizado.substring(5);
+  const corte = numero.length - 4;
+  return `(${ddd}) ${numero.substring(0, corte)}-${numero.substring(corte)}`;
+}
+
 export function rotuloCanal(canal: CanalContato): string {
   const mapa: Record<CanalContato, string> = {
     WHATSAPP: 'WhatsApp',

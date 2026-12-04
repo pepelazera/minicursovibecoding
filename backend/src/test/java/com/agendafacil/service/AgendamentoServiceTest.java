@@ -9,7 +9,6 @@ import com.agendafacil.domain.enums.StatusAgendamento;
 import com.agendafacil.dto.agendamento.*;
 import com.agendafacil.exception.RegraNegocioException;
 import com.agendafacil.repository.AgendamentoRepository;
-import com.agendafacil.repository.ClienteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,9 +35,6 @@ class AgendamentoServiceTest {
     private AgendamentoRepository agendamentoRepository;
 
     @Mock
-    private ClienteRepository clienteRepository;
-
-    @Mock
     private ClienteService clienteService;
 
     @Mock
@@ -63,7 +59,6 @@ class AgendamentoServiceTest {
 
         agendamentoService = new AgendamentoService(
                 agendamentoRepository,
-                clienteRepository,
                 clienteService,
                 servicoService,
                 usuarioSupportService,

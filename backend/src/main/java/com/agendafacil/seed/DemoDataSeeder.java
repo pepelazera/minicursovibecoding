@@ -6,6 +6,7 @@ import com.agendafacil.domain.enums.RotuloCliente;
 import com.agendafacil.domain.enums.StatusAgendamento;
 import com.agendafacil.domain.enums.StatusContato;
 import com.agendafacil.repository.*;
+import com.agendafacil.util.TelefoneUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -84,13 +85,13 @@ public class DemoDataSeeder implements ApplicationRunner {
                 criarCliente(demo, "Rafael Mendonça", "(11) 99812-3401", "rafael.mendonca@email.com", "Prefere degradê navalhado baixo"),
                 criarCliente(demo, "Lucas Ferreira", "(11) 99723-4502", "lucas.ferreira@email.com", "Alergia a pós-barba com álcool"),
                 criarCliente(demo, "Bruno Oliveira", "(11) 99634-5603", "bruno.oliveira@email.com", "Cliente fiel quinzenal"),
-                criarCliente(demo, "Thiago Almeida", "(11) 99545-6704", null, "Gosta de atendimento rápido no horário de almoço"),
+                criarCliente(demo, "Thiago Almeida", "(11) 99545-6704", "thiago.almeida@email.com", "Gosta de atendimento rápido no horário de almoço"),
                 criarCliente(demo, "Gabriel Costa", "(11) 99456-7805", "gabriel.costa@email.com", null),
                 criarCliente(demo, "Matheus Ribeiro", "(11) 99367-8906", "matheus.ribeiro@email.com", "Sempre pede sobrancelha na navalha"),
-                criarCliente(demo, "André Santos", "(11) 99278-9007", null, "Costuma agendar aos sábados"),
+                criarCliente(demo, "André Santos", "(11) 99278-9007", "andre.santos@email.com", "Costuma agendar aos sábados"),
                 criarCliente(demo, "Felipe Carvalho", "(11) 99189-0108", "felipe.carvalho@email.com", null),
                 criarCliente(demo, "Diego Martins", "(11) 99090-1209", "diego.martins@email.com", "Barba lenhador modelada"),
-                criarCliente(demo, "Gustavo Pereira", "(11) 98901-2310", null, "Indicado pelo Rafael")
+                criarCliente(demo, "Gustavo Pereira", "(11) 98901-2310", "gustavo.pereira@email.com", "Indicado pelo Rafael")
         );
 
         ZonedDateTime agoraZoned = Instant.now(clock).atZone(zone);
@@ -200,7 +201,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         Cliente c = new Cliente();
         c.setUsuario(u);
         c.setNome(nome);
-        c.setTelefone(telefone);
+        c.setTelefone(TelefoneUtils.normalizarObrigatorio(telefone));
         c.setEmail(email);
         c.setObservacoes(obs);
         c.setAtivo(true);

@@ -1,6 +1,7 @@
 package com.agendafacil.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -41,6 +42,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResponse> tratarConflito(ConflitoDadosException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErroResponse.simples(409, "Conflito de dados", ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> tratarViolacaoIntegridade(DataIntegrityViolationException ex) {
+        String detalhe = ex.getMostSpecificCause() != null && ex.getMostSpecificCause().getMessage() != null
+                ? ex.getMostSpecificCause().getMessage().toLowerCase()
+                : "";
+        if (detalhe.contains("uk_cliente_usuario_telefone")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ErroResponse.simples(409, "Conflito de dados", "Já existe um cliente cadastrado com este telefone."));
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErroResponse.simples(409, "Conflito de dados", "Operação violou uma restrição de unicidade ou integridade de dados."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

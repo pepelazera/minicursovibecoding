@@ -6,7 +6,15 @@ import { AgendamentoModalService } from '../../core/services/agendamento-modal.s
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
-import { extrairMensagemErro, formatarMoeda, hojeIsoNoFuso } from '../utils/format.utils';
+import {
+  emailValido,
+  extrairMensagemErro,
+  formatarMoeda,
+  formatarTelefone,
+  hojeIsoNoFuso,
+  mesmoNomeCliente,
+  normalizarTelefoneBr
+} from '../utils/format.utils';
 
 @Component({
   selector: 'app-agendamento-modal',
@@ -84,7 +92,7 @@ import { extrairMensagemErro, formatarMoeda, hojeIsoNoFuso } from '../utils/form
                     >
                       <option [ngValue]="null">Selecione um {{ auth.rotuloSingularMin() }}...</option>
                       @for (c of clientesFiltrados(); track c.id) {
-                        <option [ngValue]="c.id">{{ c.nome }} — {{ c.telefone }}</option>
+                        <option [ngValue]="c.id">{{ c.nome }} — {{ formatarTelefone(c.telefone) }}</option>
                       }
                     </select>
                   }
@@ -107,6 +115,16 @@ import { extrairMensagemErro, formatarMoeda, hojeIsoNoFuso } from '../utils/form
                         [(ngModel)]="novoClienteTelefone"
                         name="novoClienteTelefone"
                         placeholder="(11) 99999-0000"
+                        class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 outline-none"
+                      />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-medium text-slate-600 mb-1">E-mail *</label>
+                      <input
+                        type="email"
+                        [(ngModel)]="novoClienteEmail"
+                        name="novoClienteEmail"
+                        placeholder="Ex: joao@email.com"
                         class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-blue-500 outline-none"
                       />
                     </div>
@@ -248,6 +266,7 @@ export class AgendamentoModalComponent {
   private readonly toast = inject(ToastService);
 
   readonly formatarMoeda = formatarMoeda;
+  readonly formatarTelefone = formatarTelefone;
 
   readonly clientes = signal<Cliente[]>([]);
   readonly servicos = signal<Servico[]>([]);
@@ -263,6 +282,7 @@ export class AgendamentoModalComponent {
   clienteId: number | null = null;
   novoClienteNome = '';
   novoClienteTelefone = '';
+  novoClienteEmail = '';
   servicoId: number | null = null;
   data = '';
   horario = '09:00';
@@ -282,8 +302,12 @@ export class AgendamentoModalComponent {
     const termo = this.buscaCliente.trim().toLowerCase();
     const lista = this.clientes();
     if (!termo) return lista;
+    const digitos = termo.replace(/\D/g, '').replace(/^0(?=[1-9][1-9])/, '');
     return lista.filter(
-      (c) => c.nome.toLowerCase().includes(termo) || c.telefone.toLowerCase().includes(termo)
+      (c) =>
+        c.nome.toLowerCase().includes(termo) ||
+        c.telefone.toLowerCase().includes(termo) ||
+        (digitos.length > 0 && c.telefone.replace(/\D/g, '').includes(digitos))
     );
   }
 
@@ -359,8 +383,12 @@ export class AgendamentoModalComponent {
     }
 
     if (this.cadastrarClienteNaHora()) {
-      if (!this.novoClienteNome.trim() || !this.novoClienteTelefone.trim()) {
-        this.erro.set(`Informe o nome e o telefone do ${this.auth.rotuloSingularMin()}.`);
+      if (!this.novoClienteNome.trim() || !this.novoClienteTelefone.trim() || !this.novoClienteEmail.trim()) {
+        this.erro.set(`Informe o nome, o telefone e o e-mail do ${this.auth.rotuloSingularMin()}.`);
+        return;
+      }
+      if (!emailValido(this.novoClienteEmail)) {
+        this.erro.set('Informe um e-mail válido.');
         return;
       }
     } else if (!this.clienteId) {
@@ -371,7 +399,11 @@ export class AgendamentoModalComponent {
     const payload = {
       clienteId: this.cadastrarClienteNaHora() ? null : this.clienteId,
       novoCliente: this.cadastrarClienteNaHora()
-        ? { nome: this.novoClienteNome.trim(), telefone: this.novoClienteTelefone.trim() }
+        ? {
+            nome: this.novoClienteNome.trim(),
+            telefone: this.novoClienteTelefone.trim(),
+            email: this.novoClienteEmail.trim()
+          }
         : null,
       servicoId: this.servicoId,
       data: this.data,
@@ -434,10 +466,12 @@ export class AgendamentoModalComponent {
         this.cadastrarClienteNaHora.set(true);
         this.novoClienteNome = ctx.novoClienteNome;
         this.novoClienteTelefone = ctx.novoClienteTelefone ?? '';
+        this.novoClienteEmail = '';
       } else {
         this.cadastrarClienteNaHora.set(false);
         this.novoClienteNome = '';
         this.novoClienteTelefone = '';
+        this.novoClienteEmail = '';
       }
     }
 
@@ -449,7 +483,12 @@ export class AgendamentoModalComponent {
           this.clientes.set(lista);
           this.carregandoClientes.set(false);
           if (this.cadastrarClienteNaHora() && this.novoClienteTelefone) {
-            const existente = lista.find((c) => c.telefone === this.novoClienteTelefone);
+            const telefoneProcurado = normalizarTelefoneBr(this.novoClienteTelefone) ?? this.novoClienteTelefone.trim();
+            const existente = lista.find(
+              (c) =>
+                (normalizarTelefoneBr(c.telefone) ?? c.telefone.trim()) === telefoneProcurado &&
+                mesmoNomeCliente(c.nome, this.novoClienteNome)
+            );
             if (existente) {
               this.cadastrarClienteNaHora.set(false);
               this.clienteId = existente.id;
